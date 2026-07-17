@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX | THE ODYSSEY (B2)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@400;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            accent: '#d4af37', 
+                            secondary: '#e5e7eb',
+                            bg: '#050b14', 
+                            panel: 'rgba(5, 11, 20, 0.85)',
+                            text: '#f3f4f6',
+                            muted: '#9ca3af',
+                            border: '#d4af37'
+                        }
+                    },
+                    fontFamily: {
+                        hero: ['Cinzel', 'serif'],
+                        tech: ['Orbitron', 'sans-serif'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-color: #050b14;
+            --panel-bg: rgba(10, 15, 30, 0.85);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #d4af37; 
+            --secondary: #e5e7eb; 
+            --accent-glow: rgba(212, 175, 55, 0.4);
+            --border-color: rgba(212, 175, 55, 0.3);
+            --btn-text: #050b14;
+        }
+
+        body.theme-ambush {
+            --bg-color: #000000;
+            --panel-bg: rgba(0, 30, 20, 0.9);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --accent: #10b981; 
+            --secondary: #ffffff;
+            --accent-glow: rgba(16, 185, 129, 0.6);
+            --border-color: #10b981;
+            --btn-text: #000;
+        }
+
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: 'Inter', sans-serif; transition: all 0.8s ease-in-out; overflow: hidden; margin: 0; min-height: 100vh; }
+
+        .ambient-bg { position: fixed; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(circle at 50% 50%, var(--accent-glow) 0%, transparent 70%); opacity: 0.3; transition: all 1s ease; }
+        
+        /* Updated Lightning interval */
+        body.theme-ambush .ambient-bg { background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.3) 0%, transparent 80%); animation: lightning 10s infinite; }
+
+        @keyframes lightning {
+            0%, 97%, 99%, 100% { opacity: 0.3; filter: brightness(1); }
+            98%, 99.5% { opacity: 1; filter: brightness(3); background: white; }
+        }
+
+        h1, h2, h3, .font-hero { font-family: 'Cinzel', serif; }
+        .font-tech { font-family: 'Orbitron', sans-serif; }
+
+        .slide { position: absolute; top: 0; left: 0; display: none; opacity: 0; width: 100vw; height: 100vh; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; box-sizing: border-box; z-index: 10; transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1); overflow-y: auto; }
+        .slide.active { display: flex; opacity: 1; animation: scaleIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .page-content { width: 100%; max-width: 1200px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: auto; padding-top: 5rem; padding-bottom: 6rem; z-index: 20; position: relative;}
+
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .tf-panel { background-color: var(--panel-bg); backdrop-filter: blur(20px); border: 1px solid var(--border-color); box-shadow: 0 10px 40px rgba(0,0,0,0.5); border-radius: 1rem; transition: all 0.4s ease; }
+        
+        .tf-btn { background-color: var(--accent); color: var(--btn-text); font-family: 'Orbitron', sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; box-shadow: 0 10px 25px var(--accent-glow); transition: all 0.3s ease; border-radius: 0.75rem; border: none; cursor: pointer; }
+        .tf-btn:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 15px 35px var(--accent-glow); filter: brightness(1.15); }
+        
+        .btn-outline { background-color: transparent; border: 2px solid var(--border-color); color: var(--text-muted); transition: all 0.3s; border-radius: 0.75rem; font-family: 'Cinzel'; font-weight: bold; cursor: pointer; }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); background-color: var(--accent-glow); }
+
+        /* Flashcards */
+        .perspective-1000 { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* Lexicon Drag & Drop */
+        .word-chip { display: inline-flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif; font-size: 1.25rem; font-weight: 900; padding: 0.8rem 1.8rem; border-radius: 99px; cursor: pointer; background: var(--panel-bg); border: 2px solid var(--border-color); color: var(--text-main); transition: all 0.25s; user-select: none; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .word-chip:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); transform: scale(1.05); }
+        .word-chip.dragging { opacity: 0.5; transform: scale(0.95); }
+        .word-chip.correct { border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.1); cursor: default; box-shadow: 0 0 15px rgba(16,185,129,0.3); transform: scale(1) !important; pointer-events: none; }
+        
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
+        .word-chip.wrong { animation: shake 0.4s ease; border-color: #ef4444; color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+        
+        .drop-zone { min-height: 80px; border: 2px dashed var(--border-color); border-radius: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.3s; background: rgba(0,0,0,0.2); padding: 0.5rem; cursor: pointer; }
+        .drop-zone.drag-over { background: var(--accent-glow); border-color: var(--accent); border-style: solid; transform: scale(1.02); }
+
+        /* Opinion Scale */
+        .opinion-btn { flex: 1; padding: 1.5rem 1rem; border: 2px solid var(--border-color); background: var(--panel-bg); color: var(--text-muted); font-family: 'Inter'; font-weight: bold; font-size: 1.1rem; cursor: pointer; transition: all 0.3s; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .opinion-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); transform: translateY(-5px); z-index: 10; }
+        .opinion-btn.selected { background: var(--accent); color: var(--btn-text); border-color: var(--accent); transform: scale(1.05); z-index: 20; box-shadow: 0 10px 30px var(--accent-glow); }
+        
+        .prompt-box { overflow: hidden; max-height: 0; opacity: 0; transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); background: var(--accent); color: var(--btn-text); border-radius: 1rem; margin-top: 0; padding: 0 2rem; }
+        .prompt-box.open { max-height: 300px; opacity: 1; padding: 2rem; margin-top: 2rem; box-shadow: 0 10px 30px var(--accent-glow); }
+
+        /* Transcript */
+        .click-word { cursor: pointer; color: var(--accent); border-bottom: 2px dashed var(--accent); transition: all 0.3s; position: relative; font-family: 'Cinzel', serif; font-weight: bold; }
+        .click-word:hover { background: var(--accent-glow); color: var(--btn-text); }
+        .click-word.revealed { color: var(--secondary); border-color: var(--secondary); background: rgba(255, 255, 255, 0.1); }
+
+        /* Praise Pop-up */
+        #praise-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, 20px) scale(0.8); opacity: 0; z-index: 1000; pointer-events: none; text-align: center; }
+        @keyframes toastUp { 0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; } 10% { transform: translate(-50%, 0) scale(1.1); opacity: 1; filter: drop-shadow(0 0 30px var(--accent-glow)); } 15% { transform: translate(-50%, 0) scale(1); opacity: 1; } 90% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; } }
+        .praise-anim { animation: toastUp 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Lousa Lateral */
+        .lousa-lateral { transform: translateX(100%); visibility: hidden; transition: transform 0.5s ease-in-out, visibility 0s linear 0.5s; }
+        .lousa-lateral.open { transform: translateX(0); visibility: visible; transition: transform 0.5s ease-in-out, visibility 0s; }
+
+        /* Navs */
+        #top-nav { position: fixed; top: 0; left: 0; width: 100%; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; z-index: 100; background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent); }
+        #bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; z-index: 100; background: linear-gradient(to top, rgba(0,0,0,0.95), transparent); }
+        #progress-bar { position: absolute; top: 0; left: 0; height: 3px; background: rgba(255,255,255,0.1); width: 100%; }
+        #progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 10px var(--accent); }
+        .nav-arrow { background: none; border: none; color: var(--secondary); font-size: 1.5rem; font-weight: bold; cursor: pointer; transition: 0.3s; font-family: 'Orbitron'; letter-spacing: 2px; }
+        .nav-arrow:hover { color: var(--accent); transform: scale(1.1); text-shadow: 0 0 10px var(--accent); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    </style>
+</head>
+<body class="selection:bg-[var(--accent)] selection:text-[var(--btn-text)]">
+
+    <div class="ambient-bg"></div>
+
+    <nav id="top-nav">
+        <div class="flex items-center gap-4">
+            <span class="font-hero text-2xl font-black text-[var(--accent)] tracking-widest drop-shadow-[0_0_10px_var(--accent-glow)]">WOLFLIX</span>
+            <span class="font-tech text-xs tracking-[0.3em] text-[var(--secondary)] hidden md:inline border-l border-gray-700 pl-4 uppercase">The Odyssey (B2)</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="btn-outline px-4 py-1 text-sm bg-black hidden md:block" onclick="toggleFullScreen()">⛶ Fullscreen</button>
+            <button class="btn-outline px-4 py-1 text-sm bg-black hidden md:block" onclick="toggleDrawing()">🖍️ Board</button>
+        </div>
+    </nav>
+
+    <nav id="bottom-nav">
+        <div id="progress-bar"><div id="progress-fill"></div></div>
+        <button id="btn-prev" class="nav-arrow" onclick="prevSlide()">❮ BACK</button>
+        <span id="page-indicator" class="font-tech text-sm tracking-[0.2em] text-[var(--text-muted)] font-bold">PAGE 01 / 25</span>
+        <button id="btn-next" class="nav-arrow" onclick="nextSlide()">NEXT ❯</button>
+    </nav>
+
+    <div id="lousa-container" class="fixed top-0 right-0 bottom-0 w-full md:w-[450px] z-[150] bg-black/95 backdrop-blur-xl border-l-2 border-[var(--accent)] shadow-[-10px_0_50px_rgba(0,0,0,0.8)] flex flex-col lousa-lateral">
+        <div class="p-6 border-b border-[var(--border-color)] bg-black/50">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-hero text-[var(--accent)] font-bold tracking-widest uppercase drop-shadow-[0_0_10px_var(--accent-glow)]">BOARD</h3>
+                <button class="text-gray-400 hover:text-white transition-all font-bold" onclick="toggleDrawing()">✕ CLOSE</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button id="tool-type" class="lousa-tool flex-1 btn-outline px-2 py-2 text-sm bg-[var(--accent)] text-black transition-all" onclick="setLousaTool('type', this)">📝 Text</button>
+                <button id="tool-draw" class="lousa-tool flex-1 btn-outline px-2 py-2 text-sm bg-black transition-all" onclick="setLousaTool('draw', this)">🖍️ Draw</button>
+                <button id="tool-smart" class="lousa-tool flex-1 btn-outline px-2 py-2 text-sm bg-black transition-all" onclick="setLousaTool('smart', this)">✨ Smart</button>
+                <button class="flex-1 btn-outline px-2 py-2 text-sm bg-black text-red-500 border-red-500 hover:bg-red-900 transition-all" onclick="clearLousa()">🗑️ Clear</button>
+            </div>
+        </div>
+        <div class="relative flex-1 w-full bg-[#111] overflow-hidden" id="lousa-workspace">
+            <canvas id="drawing-board" class="absolute inset-0 w-full h-full cursor-text"></canvas>
+            <div id="text-layer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+        </div>
+    </div>
+
+    <div id="praise-popup">
+        <div class="text-[8rem] drop-shadow-[0_0_50px_var(--accent-glow)] mb-4">🏛️</div>
+        <h2 id="praise-text" class="text-6xl font-hero font-black text-white drop-shadow-[0_0_20px_rgba(0,0,0,1)] uppercase tracking-widest">DIVINE!</h2>
+    </div>
+
+    <div id="followup-modal" class="fixed bottom-0 left-0 right-0 z-[200] transform translate-y-full transition-transform duration-700 ease-in-out shadow-[0_-10px_50px_rgba(0,0,0,0.8)] border-t-4 border-[var(--accent)] bg-black/95 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between p-8 md:p-12 gap-8">
+            <div class="flex-1 text-left w-full">
+                <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+                    <span class="text-6xl drop-shadow-[0_0_15px_var(--accent-glow)] hidden md:block">👁️</span>
+                    <h3 class="text-3xl md:text-5xl font-bold font-hero text-[var(--accent)] leading-snug" id="fu-q"></h3>
+                </div>
+                <div class="bg-black/60 border-l-4 border-[var(--secondary)] p-6 md:ml-20 rounded-r-xl">
+                    <p class="font-bold text-[var(--secondary)] text-sm mb-2 tracking-widest uppercase font-tech">🗣️ Speaking Starter:</p>
+                    <p class="text-2xl md:text-3xl italic text-[var(--text-muted)] font-medium" id="fu-s"></p>
+                </div>
+            </div>
+            <button onclick="closeFollowUp()" class="tf-btn px-12 py-6 text-2xl whitespace-nowrap self-stretch md:self-center hover:scale-105 shadow-[0_0_30px_var(--accent-glow)]">CONTINUE ❯</button>
+        </div>
+    </div>
+
+    <audio id="sfx-success" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_bb630cc098.mp3?filename=success-1-6297.mp3"></audio>
+    <audio id="sfx-error" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_c6ccf3232f.mp3?filename=error-126627.mp3"></audio>
+
+    <main id="slides-container"></main>
+
+    <script>
+        const slidesData = [
+            // 1. Cover (Now FULLSCREEN and EPIC)
+            {
+                type: 'cover',
+                title: 'THE ODYSSEY',
+                subtitle: 'Masterclass B2',
+                image: 'https://m.media-amazon.com/images/M/MV5BZDY2NTkxMWQtMmNkMC00NmNjLWIzMmItNmEyMmRmMDk2YmY2XkEyXkFqcGc@._V1_.jpg'
+            },
+            // 2. Warm Up
+            {
+                type: 'discussion',
+                title: 'WARM UP',
+                subtitle: 'The Hero\'s Burden',
+                emoji: '👑',
+                question: 'If you were a king who won a 10-year war, but knew the journey home would take another 10 years of suffering, would you still go?',
+                prompts: ['"I would still go because..."', '"I would probably give up because..."']
+            },
+            // 3. Lexicon 1 (Flashcards - NEW VOCAB ACQUISITION)
+            {
+                type: 'flashcards',
+                title: 'LEXICON I',
+                subtitle: 'The Divine Flaws',
+                cards: [
+                    { word: 'HUBRIS', def: 'Excessive pride or arrogance that leads to one\'s downfall.', example: 'His hubris led him to insult the god of the sea.', q: 'Can you think of a famous person or character who was destroyed by their own hubris?', s: 'A good example of hubris is...' },
+                    { word: 'TEMPTATION', def: 'The desire to do something, especially something wrong or unwise.', example: 'The Sirens represented the ultimate temptation.', q: 'What is your biggest everyday temptation that is hard to resist?', s: 'My biggest everyday temptation is...' },
+                    { word: 'WRATH', def: 'Extreme and destructive anger.', example: 'They faced the wrath of Poseidon.', q: 'Is wrath ever justified, or is it always a destructive emotion?', s: 'I believe wrath is...' },
+                    { word: 'RESILIENCE', def: 'The capacity to recover quickly from difficulties; toughness.', example: 'Odysseus showed incredible resilience during his 20-year journey.', q: 'How can a person build resilience in difficult times?', s: 'You can build resilience by...' }
+                ]
+            },
+            // 4. Lexicon 2 (Drag & Drop Actions)
+            {
+                type: 'wordwall',
+                title: 'LEXICON II',
+                subtitle: 'The Epic Actions',
+                id: 'ww1',
+                words: ['TO DEFY', 'TO APPEASE', 'TO ENDURE', 'TO WANDER'],
+                defs: ['To openly resist or refuse to obey (often gods or fate).', 'To pacify or placate someone by accepting their demands.', 'To suffer something painful or difficult patiently.', 'To walk or move in a leisurely, casual, or aimless way (or be lost).'],
+                followups: ['When is it right to defy authority?', 'How do you appease someone who is angry at you?', 'What is the hardest thing you\'ve had to endure?', 'Have you ever wandered in a foreign city without a map?'],
+                starters: ['It is right to defy authority when...', 'I usually appease people by...', 'The hardest thing I had to endure was...', 'Once, I wandered around...']
+            },
+            // 5. Metaphor (Now with Teacher Follow-up)
+            {
+                type: 'quote',
+                title: 'THE METAPHOR',
+                subtitle: 'Monsters of the Mind',
+                quote: 'The monsters Odysseus faced were not just physical beasts; they were manifestations of human flaws.',
+                followupQ: 'Do you agree? What "monsters" (flaws or addictions) do humans face in modern society?'
+            },
+            // 6. Character Study Penelope
+            {
+                type: 'discussion',
+                title: 'CHARACTER STUDY',
+                subtitle: 'Penelope\'s Patience',
+                emoji: '⏳',
+                question: 'Penelope waited 20 years for her husband to return, rejecting hundreds of suitors. In modern society, is this level of loyalty seen as romantic or foolish?',
+                prompts: ['"Nowadays, people might think she was..."', '"I believe this kind of loyalty is..."']
+            },
+            // 7. Opinion Scale
+            {
+                type: 'opinion-scale',
+                title: 'PHILOSOPHY',
+                subtitle: 'The Sin of Pride',
+                quote: "Hubris is the root of all human suffering. If we were humble, we would not suffer.",
+                teacherPrompt: "Do you agree? Can pride ever be a good thing, or does it only lead to destruction?"
+            },
+            // 8. Grammar Intro: 3rd Conditional
+            {
+                type: 'grammar',
+                title: 'PAST REGRETS',
+                subtitle: 'The Third Conditional',
+                content: `
+                    <div class="flex flex-col gap-8 text-left">
+                        <div class="tf-panel p-8">
+                            <p class="text-3xl font-hero mb-4 text-[var(--accent)] font-bold">If he <span class="text-white">hadn't yelled</span> his name, Poseidon <span class="text-white">wouldn't have cursed</span> him.</p>
+                            <p class="text-xl text-[var(--text-muted)]">Situation: He DID yell his name. Poseidon DID curse him.</p>
+                        </div>
+                        <div class="tf-panel p-8 bg-[var(--accent)] text-black">
+                            <h3 class="text-2xl font-bold font-tech mb-4 uppercase">Structure</h3>
+                            <p class="text-2xl font-bold">If + Past Perfect, Subject + Would Have + Past Participle</p>
+                        </div>
+                        <p class="text-2xl text-center font-bold">Use this to talk about <span class="text-[var(--accent)]">unreal past situations</span> and their <span class="text-[var(--accent)]">past results</span>.</p>
+                    </div>
+                `
+            },
+            // 9. Grammar Drill (3rd)
+            {
+                type: 'wordwall-sentence',
+                title: 'GRAMMAR LAB I',
+                subtitle: 'Build the Third Conditional',
+                id: 'ww2',
+                pairs: [
+                    { ans: 'HADN\'T BUILT', text: 'If the Greeks ________ ________ the Trojan Horse, they wouldn\'t have won.' },
+                    { ans: 'WOULD HAVE DIED', text: 'If Athena hadn\'t protected him, Odysseus ________ ________ ________.' },
+                    { ans: 'HAD LISTENED', text: 'If his men ________ ________ to him, they wouldn\'t have eaten the sacred cows.' }
+                ]
+            },
+            // 10. Grammar Intro: Mixed Conditional
+            {
+                type: 'grammar',
+                title: 'THE CONSEQUENCE',
+                subtitle: 'Mixed Conditionals',
+                content: `
+                    <div class="flex flex-col gap-8 text-left">
+                        <div class="tf-panel p-8">
+                            <p class="text-3xl font-hero mb-4 text-[var(--accent)] font-bold">If he <span class="text-white">hadn't blinded</span> the Cyclops, he <span class="text-white">wouldn't be</span> lost at sea <span class="text-[var(--secondary)]">right now</span>.</p>
+                            <p class="text-xl text-[var(--text-muted)]">Situation: Past Action (he blinded him) -> Present Result (he is lost).</p>
+                        </div>
+                        <div class="tf-panel p-8 bg-[var(--accent)] text-black">
+                            <h3 class="text-2xl font-bold font-tech mb-4 uppercase">Structure (Past Action -> Present Result)</h3>
+                            <p class="text-2xl font-bold">If + Past Perfect, Subject + Would + Base Verb</p>
+                        </div>
+                        <p class="text-2xl text-center font-bold">This mixes the <span class="text-[var(--accent)]">Third Conditional (If clause)</span> with the <span class="text-[var(--secondary)]">Second Conditional (Result clause)</span>.</p>
+                    </div>
+                `
+            },
+            // 11. Grammar Drill (Mixed)
+            {
+                type: 'wordwall-sentence',
+                title: 'MIXED LAB',
+                subtitle: 'Past Action, Present Result',
+                id: 'ww3',
+                pairs: [
+                    { ans: 'HADN\'T ANGERED', text: 'If he ________ ________ the gods, he would be home today.' },
+                    { ans: 'WOULD BE', text: 'If they hadn\'t lost the map, they ________ ________ safe right now.' },
+                    { ans: 'HAD PREPARED', text: 'If we ________ ________ better yesterday, we wouldn\'t feel so stressed today.' }
+                ]
+            },
+            // 12. Grammar Intro: Inversion (B2+)
+            {
+                type: 'grammar',
+                title: 'ADVANCED FORMS',
+                subtitle: 'Conditional Inversion (B2+)',
+                content: `
+                    <div class="flex flex-col gap-8 text-left">
+                        <div class="tf-panel p-8">
+                            <p class="text-3xl font-hero mb-4 text-[var(--accent)] font-bold"><span class="text-white">Had he known</span> the journey would take 20 years, he wouldn't have gone.</p>
+                            <p class="text-xl text-[var(--text-muted)]">This means exactly the same as: "If he had known..."</p>
+                        </div>
+                        <div class="tf-panel p-8 bg-[var(--accent)] text-black">
+                            <h3 class="text-2xl font-bold font-tech mb-4 uppercase">Structure (Formal / Literary)</h3>
+                            <p class="text-2xl font-bold">Remove "If" -> Invert Subject and "Had" -> Had + Subject + Past Participle</p>
+                        </div>
+                        <p class="text-2xl text-center font-bold text-[var(--secondary)]">This makes your English sound highly advanced and dramatic.</p>
+                    </div>
+                `
+            },
+            // 13. Grammar Drill (Inversion)
+            {
+                type: 'wordwall-sentence',
+                title: 'INVERSION LAB',
+                subtitle: 'Sound like a Greek Poet',
+                id: 'ww4',
+                pairs: [
+                    { ans: 'HAD HE', text: '________ ________ listened to the oracle, the disaster would have been avoided.' },
+                    { ans: 'HAD THEY', text: '________ ________ known about the cyclops, they wouldn\'t have entered the cave.' },
+                    { ans: 'HAD SHE', text: '________ ________ given up, the suitors would have stolen the kingdom.' }
+                ]
+            },
+            // 14. Pre-Video
+            {
+                type: 'discussion',
+                title: 'PRE-MOVIE',
+                subtitle: 'The Ocean\'s Fury',
+                emoji: '🌊',
+                question: 'The ocean in The Odyssey is controlled by Poseidon. What do you think the ocean represents metaphorically in human life?',
+                prompts: ['"I think the ocean represents..."', '"It could be a metaphor for..."']
+            },
+            // 15. WOW Mechanic
+            {
+                type: 'wow',
+                title: 'THE WRATH',
+                subtitle: 'Poseidon demands a sacrifice.',
+                btnText: 'FACE THE STORM'
+            },
+            // 16. Video
+            {
+                type: 'video',
+                title: 'THE ODYSSEY',
+                subtitle: 'The Journey',
+                videoId: 'f_bKjZeJBBI'
+            },
+            // 17. Quiz
+            {
+                type: 'quiz',
+                title: 'COMPREHENSION',
+                subtitle: 'Analyze the footage',
+                question: 'What is the primary motivation driving Odysseus through these horrors?',
+                options: [
+                    { text: 'A desire to conquer new lands.', correct: false },
+                    { text: 'To appease the gods.', correct: false },
+                    { text: 'An obsessive love for his home and wife.', correct: true },
+                    { text: 'To prove he is greater than the gods.', correct: false }
+                ]
+            },
+            // 18. Transcript
+            {
+                type: 'transcript-click',
+                title: 'TRANSCRIPT',
+                subtitle: 'Divine Words',
+                textHTML: 'You are a <span class="click-word" data-q="What makes a man arrogant?" data-s="A man becomes arrogant when...">proud</span> man, Odysseus. But you will learn that <span class="click-word" data-q="Is human life really fragile?" data-s="I believe human life is...">mortal</span> life is fragile. If you had just shown <span class="click-word" data-q="Why is humility hard for powerful people?" data-s="Powerful people struggle with humility because...">humility</span>, you would be <span class="click-word" data-q="What does home mean to you?" data-s="To me, home is a place where...">home</span> by now.'
+            },
+            // 19. Character Study: Telemachus
+            {
+                type: 'discussion',
+                title: 'CHARACTER STUDY',
+                subtitle: 'The Son\'s Shadow',
+                emoji: '🗡️',
+                question: 'Telemachus grew up without a father, hearing only legends of a superhero. How does growing up in the shadow of a famous/great parent affect a child?',
+                prompts: ['"It can be incredibly damaging because..."', '"It might inspire them to..."']
+            },
+            // 20. Creature Analysis
+            {
+                type: 'quote',
+                title: 'THE SIRENS',
+                subtitle: 'The Deadly Song',
+                quote: 'The Sirens sing a song that promises absolute truth and knowledge, driving sailors mad so they crash their ships.',
+                followupQ: 'What is the "Siren Song" of today\'s society? What promises us knowledge or happiness but actually destroys us?'
+            },
+            // 21. Dilemmas
+            {
+                type: 'dilemma',
+                title: 'WHERE DO YOU STAND?',
+                subtitle: 'Epic Dilemmas',
+                dilemmas: [
+                    {
+                        scenario: "If you had to sacrifice 6 of your best men to a monster to save the other 40, would you do it?",
+                        optionA: "Sacrifice the 6",
+                        optionB: "Risk Everyone",
+                        teacherPrompt: "Is a leader responsible for making the hard choice, or is every life equally sacred?"
+                    },
+                    {
+                        scenario: "If a goddess offered you immortality to stay with her on an island forever, but you could never see your family again, what would you choose?",
+                        optionA: "Immortality",
+                        optionB: "Return to Family",
+                        teacherPrompt: "Why do humans value mortal, temporary life over eternal perfection?"
+                    },
+                    {
+                        scenario: "If you discovered the gods were actively working against your success, would you surrender or fight harder?",
+                        optionA: "Surrender",
+                        optionB: "Fight Harder",
+                        teacherPrompt: "Does knowing you can't win make the fight pointless or more noble?"
+                    }
+                ]
+            },
+            // 22. Advanced Grammar Mix
+            {
+                type: 'wordwall-sentence',
+                title: 'THE FINAL TEST',
+                subtitle: 'Master the Conditionals',
+                id: 'ww5',
+                pairs: [
+                    { ans: 'HADN\'T EATEN', text: 'If they ________ ________ the Lotus flowers, they wouldn\'t have forgotten their home. (3rd)' },
+                    { ans: 'WOULD BE', text: 'If Odysseus had been a coward, his story ________ ________ forgotten today. (Mixed)' },
+                    { ans: 'HAD HE', text: '________ ________ defied the gods sooner, he would have died. (Inversion)' }
+                ]
+            },
+            // 23. Final Debate
+            {
+                type: 'discussion',
+                title: 'DEBATE',
+                subtitle: 'Fate vs Free Will',
+                emoji: '⚡',
+                question: 'The Greeks believed our destiny was written by the Fates. In modern life, do you believe we write our own destiny, or are we just reacting to circumstances?',
+                prompts: ['"I firmly believe that we write our own destiny because..."', '"I think we are mostly reacting to circumstances because..."']
+            },
+            // 24. IMAX Controversy
+            {
+                type: 'imax-discussion',
+                title: 'THE CONTROVERSY',
+                subtitle: 'The IMAX Exclusivity',
+                emoji: '🎥',
+                question: 'The director shot the film for IMAX, meaning standard theaters crop out 26% of the picture. Is it fair to release a film where people who can\'t afford premium tickets get an inferior experience?',
+                prompts: ['"I think it is unfair because..."', '"I understand the director\'s choice because..."']
+            },
+            // 25. End
+            {
+                type: 'end',
+                title: 'IMMORTALIZED',
+                subtitle: 'You Have Survived the Journey',
+                content: 'You have mastered the advanced conditionality of fate and choice. Your English is now epic.',
+                btnText: 'RESTART MASTERCLASS'
+            }
+        ];
+
+        const container = document.getElementById('slides-container');
+        
+        slidesData.forEach((slide, index) => {
+            const slideEl = document.createElement('section');
+            slideEl.className = 'slide';
+            slideEl.id = 'slide-' + index;
+            
+            let html = ``;
+            
+            // Fullscreen Cover logic
+            if (slide.type === 'cover') {
+                html += `
+                    <div class="w-full max-w-[350px] tf-panel p-2 mb-8 shadow-[0_0_50px_var(--accent-glow)] border-4 border-[var(--secondary)] mx-auto relative overflow-hidden group">
+                        <img src="${slide.image}" class="w-full h-auto object-cover opacity-90 transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/30 mix-blend-multiply pointer-events-none"></div>
+                    </div>
+                    <span class="text-xs font-bold tracking-[0.4em] uppercase text-[var(--secondary)] mb-4 border border-[var(--secondary)] px-6 py-2 rounded-full bg-black font-tech shadow-xl">WOLFLIX Masterclass</span>
+                    <h1 class="text-7xl md:text-9xl font-hero font-black mb-4 text-[var(--accent)] uppercase tracking-tighter drop-shadow-[0_0_20px_var(--accent-glow)]">${slide.title}</h1>
+                    <h2 class="text-3xl font-tech tracking-widest text-[var(--text-muted)] mb-10">${slide.subtitle}</h2>
+                    
+                    <button onclick="nextSlide()" class="tf-btn px-16 py-6 text-2xl animate-bounce shadow-[0_0_40px_var(--accent-glow)]">
+                        BEGIN JOURNEY
+                    </button>
+                `;
+            } else {
+                html += `<div class="page-content">`;
+                
+                if (slide.type === 'discussion') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-12 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <div class="tf-panel p-16 max-w-5xl w-full text-center shadow-2xl mx-auto relative overflow-hidden">
+                            <span class="text-[8rem] block mb-8 drop-shadow-2xl absolute -right-10 -bottom-10 opacity-20">${slide.emoji}</span>
+                            <p class="text-4xl md:text-5xl font-bold mb-12 leading-tight relative z-10">"${slide.question}"</p>
+                            <div class="flex flex-col md:flex-row gap-6 justify-center mt-12 relative z-10">
+                                ${slide.prompts.map(p => `
+                                    <div class="bg-black/50 border border-[var(--border-color)] p-6 rounded-xl flex-1 hover:border-[var(--accent)] hover:shadow-[0_0_20px_var(--accent-glow)] transition-all cursor-pointer">
+                                        <p class="text-xl italic text-[var(--text-muted)]">${p}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'flashcards') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-12 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        
+                        <div class="w-full max-w-5xl mx-auto flex flex-col items-center gap-8">
+                            <div class="relative w-full h-[350px] perspective-1000" id="fc-container-${index}">
+                                ${slide.cards.map((c, i) => `
+                                    <div class="flashcard absolute inset-0 w-full h-full transition-transform duration-700 preserve-3d cursor-pointer shadow-2xl ${i === 0 ? 'z-10' : 'z-0 hidden'}" id="fc-${index}-${i}" onclick="this.classList.toggle('rotate-y-180')">
+                                        <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-[var(--panel-bg)] to-black border-4 border-[var(--border-color)] rounded-2xl flex flex-col items-center justify-center p-8">
+                                            <p class="text-sm font-tech text-[var(--secondary)] tracking-[0.3em] uppercase mb-8">Tap to reveal meaning</p>
+                                            <h3 class="text-6xl md:text-8xl font-hero font-black text-[var(--accent)] tracking-widest">${c.word}</h3>
+                                        </div>
+                                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-[#0d1b2a] to-black border-4 border-[var(--accent)] rounded-2xl flex flex-col items-center justify-center p-12 text-center">
+                                            <p class="text-3xl md:text-4xl font-base font-bold text-[var(--text-main)] mb-6 leading-relaxed">"${c.def}"</p>
+                                            <p class="text-xl italic text-[var(--text-muted)] border-t border-[var(--border-color)] pt-6 mt-4 w-full">Example: ${c.example}</p>
+                                            <button class="mt-8 tf-btn px-6 py-3 text-sm z-20 pointer-events-auto" onclick="event.stopPropagation(); showFollowUp('${c.q}', '${c.s}')">DISCUSSION ❯</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="flex gap-4 w-full max-w-3xl justify-between items-center bg-black/50 p-4 rounded-xl border border-[var(--border-color)] mt-4">
+                                <button class="tf-btn px-8 py-4 text-xl opacity-50 hover:opacity-100" onclick="prevFlashcard(${index}, ${slide.cards.length})">❮ PREV</button>
+                                <span class="font-tech text-xl tracking-widest text-[var(--secondary)]" id="fc-counter-${index}">1 / ${slide.cards.length}</span>
+                                <button class="tf-btn px-8 py-4 text-xl" onclick="nextFlashcard(${index}, ${slide.cards.length})">NEXT ❯</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'wordwall') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-6 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <p class="text-xl text-[var(--text-muted)] mb-12 font-bold tracking-wider">Match the words to their definitions.</p>
+                        
+                        <div class="w-full max-w-6xl mx-auto flex flex-wrap justify-center gap-4 mb-12 p-6 tf-panel bg-black/60" id="${slide.id}-bank" data-finalq="${slide.finalFollowup || ''}" data-finals="${slide.finalStarter || ''}">
+                            ${slide.words.map((w, i) => `<div class="word-chip" id="${slide.id}-word-${i}" draggable="true" ondragstart="drag(event)" onclick="clickWordChip(this)" data-match="${w}" data-followup="${slide.followups ? slide.followups[i] : ''}" data-starter="${slide.starters ? slide.starters[i] : ''}">${w}</div>`).join('')}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-6xl mx-auto">
+                            ${slide.defs.map((d, i) => `
+                                <div class="tf-panel p-8 flex flex-col justify-between relative group">
+                                    <p class="text-2xl font-bold leading-relaxed mb-6">${d}</p>
+                                    <div class="drop-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="dropVocab(event, this)" onclick="clickDropZone(this)" data-match="${slide.words[i]}"></div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'wordwall-sentence') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-6 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <p class="text-xl text-[var(--text-muted)] mb-12 font-bold tracking-wider">Complete the sentences.</p>
+                        
+                        <div class="w-full max-w-6xl mx-auto flex flex-wrap justify-center gap-4 mb-12 p-6 tf-panel bg-black/60" id="${slide.id}-bank" data-finalq="${slide.finalFollowup || ''}" data-finals="${slide.finalStarter || ''}">
+                            ${[...slide.pairs].sort(() => Math.random() - 0.5).map((p, i) => `<div class="word-chip" id="${slide.id}-word-${i}" draggable="true" ondragstart="drag(event)" onclick="clickWordChip(this)" data-match="${p.ans}">${p.ans}</div>`).join('')}
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-6 w-full max-w-5xl mx-auto">
+                            ${[...slide.pairs].map((p, i) => `
+                                <div class="tf-panel p-8 flex flex-col md:flex-row items-center gap-6 relative group">
+                                    <p class="text-3xl font-bold leading-relaxed flex-1 text-left">${p.text}</p>
+                                    <div class="drop-zone min-w-[250px]" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="dropVocab(event, this)" onclick="clickDropZone(this)" data-match="${p.ans}"></div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'opinion-scale') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-12 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <div class="tf-panel p-16 max-w-5xl w-full text-center shadow-2xl mx-auto border-2 border-[var(--secondary)]">
+                            <p class="text-5xl font-hero font-bold mb-16 leading-tight italic text-[var(--text-main)] drop-shadow-lg">"${slide.quote}"</p>
+                            <div class="flex flex-wrap justify-center mb-8 gap-2">
+                                <button class="opinion-btn" onclick="selectOpinion(this, 'prompt-${index}')">Strongly Disagree</button>
+                                <button class="opinion-btn" onclick="selectOpinion(this, 'prompt-${index}')">Disagree</button>
+                                <button class="opinion-btn" onclick="selectOpinion(this, 'prompt-${index}')">Neutral</button>
+                                <button class="opinion-btn" onclick="selectOpinion(this, 'prompt-${index}')">Agree</button>
+                                <button class="opinion-btn" onclick="selectOpinion(this, 'prompt-${index}')">Strongly Agree</button>
+                            </div>
+                            <div class="prompt-box" id="prompt-${index}">
+                                <p class="font-tech text-sm text-[var(--bg-color)] uppercase tracking-widest mb-4 font-bold">🗣️ Teacher Prompt</p>
+                                <p class="text-3xl italic text-[var(--bg-color)] font-bold">"${slide.teacherPrompt}"</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'dilemma') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-12 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <div class="dilemma-container w-full max-w-6xl mx-auto relative min-h-[500px]">
+                            ${slide.dilemmas.map((d, i) => `
+                                <div class="dilemma-slide absolute inset-0 transition-all duration-700 flex flex-col items-center justify-start ${i === 0 ? 'opacity-100 z-10 translate-x-0' : 'opacity-0 z-0 translate-x-20 pointer-events-none'}" id="dilemma-${index}-${i}">
+                                    <p class="text-4xl md:text-5xl font-bold mb-12 leading-tight text-white drop-shadow-lg tf-panel p-10 w-full shadow-2xl">"${d.scenario}"</p>
+                                    <div class="flex flex-col md:flex-row gap-8 w-full px-4 md:px-12">
+                                        <button class="flex-1 dilemma-btn bg-black/80 border-2 border-[var(--border-color)] p-8 rounded-2xl text-2xl md:text-3xl font-bold text-gray-300 hover:border-[var(--accent)] hover:text-[var(--accent)] hover:shadow-[0_0_30px_var(--accent-glow)] transition-all hover:scale-[1.02]" onclick="selectDilemmaOption(this, 'prompt-${index}-${i}')">${d.optionA}</button>
+                                        <button class="flex-1 dilemma-btn bg-black/80 border-2 border-[var(--border-color)] p-8 rounded-2xl text-2xl md:text-3xl font-bold text-gray-300 hover:border-[var(--secondary)] hover:text-[var(--secondary)] hover:shadow-[0_0_30px_rgba(200,150,50,0.5)] transition-all hover:scale-[1.02]" onclick="selectDilemmaOption(this, 'prompt-${index}-${i}')">${d.optionB}</button>
+                                    </div>
+                                    <div class="prompt-box mt-12 w-full max-w-4xl" id="prompt-${index}-${i}">
+                                        <p class="font-tech text-sm text-[var(--bg-color)] font-bold uppercase tracking-widest mb-4">🗣️ Teacher Prompt</p>
+                                        <p class="text-3xl italic text-[var(--bg-color)] font-bold">"${d.teacherPrompt}"</p>
+                                    </div>
+                                    ${i < slide.dilemmas.length - 1 ? `
+                                        <button class="mt-12 tf-btn px-10 py-4 text-xl hidden next-dilemma-btn" onclick="nextDilemma('${index}', ${i})">NEXT DILEMMA ❯</button>
+                                    ` : `
+                                        <p class="mt-12 font-tech text-xl text-[var(--accent)] hidden next-dilemma-btn uppercase tracking-widest drop-shadow-[0_0_10px_var(--accent-glow)]">ALL DILEMMAS COMPLETED</p>
+                                    `}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'imax-discussion') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-12 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <div class="flex flex-col items-center w-full max-w-5xl mx-auto">
+                            <div id="imax-container-${index}" class="relative w-full overflow-hidden transition-all duration-1000 flex items-center justify-center rounded-2xl" style="height: 350px; border: 4px solid #ef4444; background: black; box-shadow: inset 0 0 50px rgba(0,0,0,0.8);">
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-16 w-full h-[600px] top-1/2 -translate-y-1/2">
+                                    <span class="text-[6rem] block mb-4 opacity-40">${slide.emoji}</span>
+                                    <p class="text-3xl md:text-4xl font-bold mb-8 leading-tight">"${slide.question}"</p>
+                                    <div class="flex flex-col md:flex-row gap-6 justify-center w-full max-w-4xl">
+                                        ${slide.prompts.map(p => `
+                                            <div class="bg-black/80 border border-red-500 p-6 rounded-xl flex-1 hover:border-[var(--accent)] transition-all cursor-pointer">
+                                                <p class="text-xl italic text-white">${p}</p>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="imax-btn-${index}" class="mt-8 tf-btn px-10 py-4 text-xl shadow-[0_0_20px_rgba(255,0,0,0.5)] bg-red-600 text-white" onclick="expandImax(${index})">SEE FULL IMAX FORMAT</button>
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'transcript-click') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-12 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <div class="tf-panel p-16 max-w-5xl w-full text-center text-4xl md:text-5xl font-hero leading-relaxed italic text-[var(--text-main)] shadow-2xl border-2 border-[var(--secondary)]">
+                            ${slide.textHTML}
+                        </div>
+                        <div id="ts-speaking-box" class="mt-8 tf-panel bg-black/90 border-2 border-[var(--accent)] p-8 max-w-4xl w-full hidden opacity-0 transition-opacity duration-500 shadow-[0_0_30px_var(--accent-glow)] mx-auto">
+                            <p class="text-sm font-tech text-[var(--secondary)] uppercase tracking-widest mb-2">Teacher Prompt</p>
+                            <h3 id="ts-q" class="text-4xl text-[var(--text-main)] font-bold mb-6 font-base"></h3>
+                            <p id="ts-s" class="text-3xl text-[var(--accent)] italic font-bold font-hero"></p>
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'quote') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-12 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <div class="w-full max-w-5xl mx-auto tf-panel p-16 relative">
+                            <p class="text-5xl md:text-6xl font-bold font-hero leading-snug italic text-[var(--text-main)] drop-shadow-lg">"${slide.quote}"</p>
+                            ${slide.followupQ ? `
+                                <div class="mt-12 bg-black/60 border-l-4 border-[var(--accent)] p-8 text-left rounded-r-xl">
+                                    <p class="text-[var(--accent)] font-tech font-bold tracking-widest uppercase text-sm mb-2">🗣️ Teacher Follow-up:</p>
+                                    <p class="text-2xl italic text-[var(--text-muted)]">"${slide.followupQ}"</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'grammar') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">Grammar Focus</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-12 font-black text-[var(--accent)] drop-shadow-xl">${slide.title}</h1>
+                        <p class="text-3xl mb-12 text-[var(--text-muted)] font-bold">${slide.subtitle}</p>
+                        <div class="w-full max-w-6xl text-center mx-auto">${slide.content}</div>
+                    `;
+                }
+                else if (slide.type === 'quiz') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-12 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <div class="tf-panel p-16 max-w-5xl w-full text-center shadow-2xl mx-auto">
+                            <p class="text-4xl md:text-5xl font-bold mb-12 leading-tight">"${slide.question}"</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                ${slide.options.map(opt => `
+                                    <button class="btn-outline py-8 px-4 text-2xl hover:bg-[var(--accent)] hover:text-black transition-all font-base flex items-center justify-center text-center" onclick="handleQuizAnswer(this, ${opt.correct})">${opt.text}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'wow') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-emerald-500 animate-pulse">Critical Danger</h2>
+                        <h1 class="text-6xl md:text-8xl font-hero uppercase mb-10 font-black text-white drop-shadow-[0_0_30px_rgba(16,185,129,0.8)]">${slide.title}</h1>
+                        <p class="text-3xl mb-16 text-[var(--text-muted)] font-bold">${slide.subtitle}</p>
+                        <button onclick="triggerStorm()" class="tf-btn px-16 py-8 text-4xl shadow-[0_0_50px_rgba(16,185,129,0.6)]">
+                            ${slide.btnText}
+                        </button>
+                    `;
+                }
+                else if (slide.type === 'video') {
+                    html += `
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-lg text-[var(--secondary)]">${slide.title}</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-8 font-black text-[var(--accent)] drop-shadow-xl">${slide.subtitle}</h1>
+                        <div class="tf-panel w-full max-w-6xl aspect-video p-2 shadow-[0_0_50px_var(--accent-glow)] border-4 border-[var(--accent)] bg-black mx-auto">
+                            <iframe class="w-full h-full rounded-xl" src="https://www.youtube.com/embed/${slide.videoId}?autoplay=0&rel=0&showinfo=0&modestbranding=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        </div>
+                    `;
+                }
+                else if (slide.type === 'end') {
+                    html += `
+                        <span class="text-[8rem] mb-8 block drop-shadow-[0_0_40px_var(--accent-glow)]">🏛️</span>
+                        <h1 class="text-7xl md:text-9xl font-hero uppercase mb-6 font-black text-[var(--accent)] drop-shadow-xl">${slide.title}</h1>
+                        <h2 class="text-3xl font-tech font-bold tracking-[0.3em] uppercase text-[var(--secondary)] mb-12">${slide.subtitle}</h2>
+                        <p class="text-3xl text-[var(--text-muted)] max-w-4xl mx-auto mb-16 font-bold leading-relaxed">${slide.content}</p>
+                        <button onclick="location.reload()" class="tf-btn px-16 py-6 text-3xl hover:scale-110">${slide.btnText}</button>
+                    `;
+                }
+                
+                html += `</div>`;
+            }
+
+            slideEl.innerHTML = html;
+            container.appendChild(slideEl);
+        });
+
+        // --- NAVIGATION ENGINE ---
+        const slides = document.querySelectorAll('.slide');
+        const progressFill = document.getElementById('progress-fill');
+        const pageIndicator = document.getElementById('page-indicator');
+        let currentIdx = 0;
+        const totalSlides = slides.length;
+
+        function updateNav() {
+            slides.forEach((s, i) => {
+                if (i === currentIdx) s.classList.add('active');
+                else s.classList.remove('active');
+            });
+            const pct = ((currentIdx + 1) / totalSlides) * 100;
+            progressFill.style.width = `${pct}%`;
+            pageIndicator.innerText = `PAGE ${(currentIdx + 1).toString().padStart(2, '0')} / ${totalSlides}`;
+        }
+
+        function nextSlide() { if (currentIdx < totalSlides - 1) { currentIdx++; updateNav(); } }
+        function prevSlide() { if (currentIdx > 0) { currentIdx--; updateNav(); } }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+        updateNav();
+
+        // --- FLASHCARD LOGIC ---
+        function nextFlashcard(slideIdx, total) {
+            let current = document.querySelector(`#fc-container-${slideIdx} .flashcard.z-10`);
+            if (!current) return;
+            let parts = current.id.split('-');
+            let currentI = parseInt(parts[parts.length-1]);
+            if (currentI < total - 1) {
+                current.classList.remove('z-10');
+                current.classList.add('z-0', 'hidden');
+                current.classList.remove('rotate-y-180');
+                let next = document.getElementById(`fc-${slideIdx}-${currentI + 1}`);
+                next.classList.remove('z-0', 'hidden');
+                next.classList.add('z-10');
+                document.getElementById(`fc-counter-${slideIdx}`).innerText = `${currentI + 2} / ${total}`;
+            }
+        }
+        function prevFlashcard(slideIdx, total) {
+            let current = document.querySelector(`#fc-container-${slideIdx} .flashcard.z-10`);
+            if (!current) return;
+            let parts = current.id.split('-');
+            let currentI = parseInt(parts[parts.length-1]);
+            if (currentI > 0) {
+                current.classList.remove('z-10');
+                current.classList.add('z-0', 'hidden');
+                current.classList.remove('rotate-y-180');
+                let prev = document.getElementById(`fc-${slideIdx}-${currentI - 1}`);
+                prev.classList.remove('z-0', 'hidden');
+                prev.classList.add('z-10');
+                document.getElementById(`fc-counter-${slideIdx}`).innerText = `${currentI} / ${total}`;
+            }
+        }
+
+        // --- IMAX LOGIC ---
+        function expandImax(idx) {
+            const container = document.getElementById('imax-container-' + idx);
+            const btn = document.getElementById('imax-btn-' + idx);
+            if(container) {
+                container.style.height = '600px';
+                container.style.borderColor = 'var(--accent)';
+                container.style.boxShadow = '0 0 40px var(--accent-glow)';
+            }
+            if(btn) btn.style.display = 'none';
+        }
+
+        // --- PRAISE SYSTEM ---
+        const praisePopup = document.getElementById('praise-popup');
+        const praiseText = document.getElementById('praise-text');
+        function triggerPraise(text) {
+            praisePopup.classList.remove('praise-anim');
+            void praisePopup.offsetWidth; 
+            praiseText.innerHTML = text;
+            praisePopup.classList.add('praise-anim');
+            try { document.getElementById('sfx-success').play(); } catch(e){}
+        }
+
+        // --- FULLSCREEN LOGIC ---
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // --- DRAG & DROP & CLICK SYSTEM ---
+        let activeWordChip = null;
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            if(ev.currentTarget.classList.contains('drop-zone')) {
+                ev.currentTarget.classList.add('drag-over');
+            }
+        }
+        function dragLeave(ev) {
+            ev.currentTarget.classList.remove('drag-over');
+        }
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+            activeWordChip = null;
+            document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('ring-4', 'ring-[var(--accent)]'));
+        }
+        
+        function clickWordChip(el) {
+            if (el.classList.contains('correct')) return;
+            document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('ring-4', 'ring-[var(--accent)]'));
+            if (activeWordChip === el) {
+                activeWordChip = null;
+            } else {
+                activeWordChip = el;
+                el.classList.add('ring-4', 'ring-[var(--accent)]');
+            }
+        }
+
+        function clickDropZone(dz) {
+            if (!activeWordChip) return;
+            if (dz.children.length > 0) return; 
+            validateDrop(activeWordChip, dz);
+            if (activeWordChip) activeWordChip.classList.remove('ring-4', 'ring-[var(--accent)]');
+            activeWordChip = null;
+        }
+
+        function dropVocab(ev, dz) {
+            ev.preventDefault();
+            dz.classList.remove('drag-over');
+            const data = ev.dataTransfer.getData("text");
+            if (data) {
+                const el = document.getElementById(data);
+                if (el && !el.classList.contains('correct')) {
+                    if (dz.children.length > 0) return;
+                    validateDrop(el, dz);
+                }
+            }
+        }
+
+        function validateDrop(chip, dz) {
+            dz.appendChild(chip);
+            if (chip.dataset.match === dz.dataset.match) {
+                chip.classList.add('correct');
+                chip.draggable = false;
+                dz.classList.add('border-green-500', 'bg-green-500/10');
+                dz.style.borderColor = '#10b981';
+                triggerPraise("MATCH!");
+                
+                const slide = dz.closest('.slide');
+                if (slide) {
+                    const allZones = slide.querySelectorAll('.drop-zone');
+                    const allFilled = Array.from(allZones).every(z => z.children.length > 0 && z.children[0].classList.contains('correct'));
+                    
+                    if (allFilled) {
+                        setTimeout(() => {
+                            const bank = slide.querySelector('[id$="-bank"]');
+                            if (bank && bank.dataset.finalq) {
+                                showFollowUp(bank.dataset.finalq, bank.dataset.finals || '');
+                            } else {
+                                const chipsWithFollowup = Array.from(slide.querySelectorAll('.word-chip[data-followup]')).filter(c => c.dataset.followup && c.dataset.followup.trim() !== '');
+                                if (chipsWithFollowup.length > 0) {
+                                    const randomChip = chipsWithFollowup[Math.floor(Math.random() * chipsWithFollowup.length)];
+                                    showFollowUp(randomChip.dataset.followup, randomChip.dataset.starter);
+                                }
+                            }
+                        }, 1200);
+                    }
+                }
+            } else {
+                chip.classList.add('wrong');
+                try { document.getElementById('sfx-error').play(); } catch(e){}
+                setTimeout(() => {
+                    chip.classList.remove('wrong');
+                    const bank = document.getElementById(chip.id.split('-word-')[0] + '-bank');
+                    if(bank) bank.appendChild(chip);
+                }, 800);
+            }
+        }
+
+        function selectOpinion(btn, promptId) {
+            const container = btn.parentElement;
+            container.querySelectorAll('.opinion-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            const promptBox = document.getElementById(promptId);
+            if (promptBox) promptBox.classList.add('open');
+        }
+
+        function selectDilemmaOption(btn, promptId) {
+            const container = btn.closest('.dilemma-slide');
+            container.querySelectorAll('.dilemma-btn').forEach(b => {
+                b.classList.remove('selected');
+                b.style.borderColor = 'var(--border-color)';
+                b.style.color = 'var(--text-muted)';
+                b.style.transform = 'scale(0.95)';
+                b.style.opacity = '0.5';
+            });
+            btn.classList.add('selected');
+            btn.style.borderColor = 'var(--accent)';
+            btn.style.color = 'var(--accent)';
+            btn.style.transform = 'scale(1.05)';
+            btn.style.opacity = '1';
+            
+            const promptBox = document.getElementById(promptId);
+            if (promptBox) promptBox.classList.add('open');
+            
+            const nextBtn = container.querySelector('.next-dilemma-btn');
+            if (nextBtn) nextBtn.classList.remove('hidden');
+        }
+
+        function nextDilemma(slideId, currentIdx) {
+            const current = document.getElementById(`dilemma-${slideId}-${currentIdx}`);
+            const next = document.getElementById(`dilemma-${slideId}-${currentIdx + 1}`);
+            if (current && next) {
+                current.classList.remove('opacity-100', 'z-10', 'translate-x-0');
+                current.classList.add('opacity-0', 'z-0', '-translate-x-20', 'pointer-events-none');
+                next.classList.remove('opacity-0', 'z-0', 'translate-x-20', 'pointer-events-none');
+                next.classList.add('opacity-100', 'z-10', 'translate-x-0');
+            }
+        }
+
+        const fuModal = document.getElementById('followup-modal');
+        function showFollowUp(q, s) {
+            document.getElementById('fu-q').innerText = q;
+            document.getElementById('fu-s').innerText = "> " + s;
+            fuModal.classList.remove('translate-y-full');
+        }
+        function closeFollowUp() {
+            fuModal.classList.add('translate-y-full');
+        }
+
+        // --- TRANSCRIPT CLICK ---
+        function revealWord(el) {
+            el.classList.add('revealed');
+            const box = document.getElementById('ts-speaking-box');
+            const q = document.getElementById('ts-q');
+            const s = document.getElementById('ts-s');
+            
+            q.innerText = el.dataset.q;
+            s.innerText = "> " + el.dataset.s;
+            
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.remove('opacity-0'), 50);
+        }
+
+        // --- QUIZ SYSTEM ---
+        function handleQuizAnswer(btn, isCorrect) {
+            if (isCorrect) {
+                btn.classList.add('!bg-green-600', '!text-white', '!border-green-600');
+                triggerPraise("CORRECT!");
+                setTimeout(nextSlide, 2000);
+            } else {
+                btn.classList.add('!bg-red-600', '!text-white', '!border-red-600');
+                try { document.getElementById('sfx-error').play(); } catch(e){}
+                setTimeout(() => {
+                    btn.classList.remove('!bg-red-600', '!text-white', '!border-red-600');
+                }, 1000);
+            }
+        }
+
+        // --- WOW MECHANIC ---
+        function triggerStorm() {
+            const body = document.body;
+            body.classList.add('theme-ambush'); 
+            
+            const btn = document.querySelector('.theme-ambush .tf-btn');
+            if(btn) {
+                btn.innerText = "FACING THE STORM...";
+                btn.style.pointerEvents = 'none';
+            }
+            
+            const flash = document.createElement('div');
+            flash.style.position = 'fixed'; flash.style.inset = '0';
+            flash.style.background = 'white'; flash.style.zIndex = '9999';
+            document.body.appendChild(flash);
+            
+            setTimeout(() => { flash.remove(); }, 150);
+            
+            setTimeout(() => {
+                nextSlide();
+            }, 5000); // Wait longer for the slow storm build up
+        }
+
+        // --- LOUSA (BOARD) SYSTEM ---
+        const lousaContainer = document.getElementById('lousa-container');
+        const canvas = document.getElementById('drawing-board');
+        const textLayer = document.getElementById('text-layer');
+        const ctx = canvas.getContext('2d');
+        
+        let isLousaActive = false;
+        let lousaTool = 'type';
+        let isDrawing = false;
+        let smartPenTimer = null;
+        
+        function resizeCanvas() {
+            const workspace = document.getElementById('lousa-workspace');
+            canvas.width = workspace ? workspace.clientWidth : window.innerWidth;
+            canvas.height = workspace ? workspace.clientHeight : window.innerHeight;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function toggleDrawing() {
+            isLousaActive = !isLousaActive;
+            if(isLousaActive) {
+                lousaContainer.classList.add('open');
+                setLousaTool('type', document.getElementById('tool-type'));
+            } else {
+                lousaContainer.classList.remove('open');
+            }
+        }
+
+        function setLousaTool(tool, btnElement) {
+            lousaTool = tool;
+            document.querySelectorAll('.lousa-tool').forEach(b => {
+                b.classList.remove('bg-[var(--accent)]', 'text-black');
+                b.classList.add('bg-black', 'text-[var(--text-muted)]');
+            });
+            if(btnElement) {
+                btnElement.classList.remove('bg-black', 'text-[var(--text-muted)]');
+                btnElement.classList.add('bg-[var(--accent)]', 'text-black');
+            }
+            
+            if(tool === 'type') {
+                canvas.style.cursor = 'text';
+                textLayer.style.pointerEvents = 'auto';
+            } else {
+                canvas.style.cursor = 'crosshair';
+                textLayer.style.pointerEvents = 'none';
+            }
+        }
+
+        function clearLousa() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            textLayer.innerHTML = '';
+        }
+
+        textLayer.addEventListener('click', (e) => {
+            if (lousaTool !== 'type') return;
+            if (e.target !== textLayer) return; 
+            
+            const input = document.createElement('div');
+            input.contentEditable = true;
+            input.className = 'absolute text-4xl md:text-5xl font-hero text-[var(--accent)] font-bold drop-shadow-[0_0_20px_black] outline-none min-w-[50px] p-2 bg-black/50 border-l-4 border-[var(--accent)] rounded';
+            input.style.left = e.offsetX + 'px';
+            input.style.top = (e.offsetY - 30) + 'px';
+            
+            textLayer.appendChild(input);
+            input.focus();
+            
+            input.addEventListener('blur', () => {
+                if(input.innerText.trim() === '') input.remove();
+                else input.classList.remove('bg-black/50', 'border-l-4'); 
+            });
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if(lousaTool === 'type') return;
+            isDrawing = true;
+            ctx.beginPath();
+            ctx.moveTo(e.offsetX, e.offsetY);
+            
+            ctx.lineWidth = lousaTool === 'smart' ? 6 : 4;
+            ctx.strokeStyle = lousaTool === 'smart' ? '#fbbf24' : '#d4af37'; 
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = ctx.strokeStyle;
+            
+            if(lousaTool === 'smart') {
+                clearTimeout(smartPenTimer);
+            }
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            if(!isDrawing || lousaTool === 'type') return;
+            ctx.lineTo(e.offsetX, e.offsetY);
+            ctx.stroke();
+        });
+        
+        canvas.addEventListener('mouseup', () => {
+            isDrawing = false;
+            if(lousaTool === 'smart') {
+                smartPenTimer = setTimeout(() => {
+                    canvas.style.transition = 'opacity 1s';
+                    canvas.style.opacity = '0';
+                    setTimeout(() => {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        canvas.style.transition = 'none';
+                        canvas.style.opacity = '1';
+                    }, 1000);
+                }, 1500); 
+            }
+        });
+        canvas.addEventListener('mouseout', () => isDrawing = false);
+
+        document.querySelectorAll('.click-word').forEach(el => {
+            el.addEventListener('click', () => revealWord(el));
+        });
+
+    </script>
+</body>
+</html>
